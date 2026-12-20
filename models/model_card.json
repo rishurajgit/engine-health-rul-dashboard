@@ -1,0 +1,5 @@
+{
+  "best_model": "XGBoost",
+  "n_features": 71,
+  "rul_cap": 125
+}
