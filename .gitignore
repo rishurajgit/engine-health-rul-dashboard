@@ -6,3 +6,7 @@ __pycache__/
 *.log
 
 data/processed/
+reports/_partial/
+models/random_forest.joblib
+models/baseline.joblib
+models/ridge.joblib
