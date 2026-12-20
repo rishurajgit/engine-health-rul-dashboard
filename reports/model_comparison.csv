@@ -1,0 +1,5 @@
+model,cv_RMSE,cv_MAE,test_RMSE,test_MAE,test_NASA_score
+Baseline (mean RUL),41.67,36.97,41.94,34.83,33354.47
+Ridge Regression,16.17,13.14,16.03,12.96,410.8
+Random Forest,11.97,8.28,12.3,9.04,218.38
+XGBoost,10.24,7.01,10.91,7.85,175.75
