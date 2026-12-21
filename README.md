@@ -3,7 +3,17 @@
 Predict how many flight cycles a jet engine has left before failure, and present engine health
 in an interactive dashboard. Built on NASA's **C-MAPSS** turbofan degradation simulation (FD001).
 
-> **Status:** Day 2 of 4 complete (modelling and evaluation). Dashboard and write-up follow.
+> **Status:** Day 3 of 4 complete (dashboard). Final write-up and polish follow.
+
+## Dashboard
+```bash
+streamlit run dashboard/app.py
+```
+- **Fleet overview:** risk KPIs, fleet risk mix, 15 engines closest to failure, filterable maintenance priority list
+- **Engine drill-down:** predicted RUL over an engine's life with Critical/Warning zones, plus standardised sensor trends
+- **Model performance:** model comparison, predicted vs actual RUL, top features
+
+A Power BI / Tableau version can be built from `python -m src.export_bi` (see `dashboard/POWERBI_GUIDE.md`).
 
 ## Dataset
 - 100 training engines (run to failure) and 100 test engines (cut off before failure)
@@ -63,6 +73,8 @@ src/eda.py       exploratory analysis, writes figures
 src/features.py  feature engineering (71 features)
 src/metrics.py   RMSE, MAE, NASA asymmetric score
 src/train.py     model comparison with engine-grouped CV
+src/export_bi.py  tidy CSVs for Power BI / Tableau
+dashboard/app.py  Streamlit dashboard
 src/evaluate.py  diagnostics, feature importance, dashboard exports
 reports/         model_comparison.csv, engine_health_summary.csv, predictions
 tests/           leakage and label tests
