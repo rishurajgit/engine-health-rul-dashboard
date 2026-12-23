@@ -3,7 +3,18 @@
 Predict how many flight cycles a jet engine has left before failure, and present engine health
 in an interactive dashboard. Built on NASA's **C-MAPSS** turbofan degradation simulation (FD001).
 
-> **Status:** Day 3 of 4 complete (dashboard). Final write-up and polish follow.
+**Result in one line:** XGBoost predicts engine Remaining Useful Life to within **10.9 cycles RMSE** (vs 41.9 for a mean baseline), and flags **every engine that was within 30 cycles of failure** as Critical or Warning.
+
+![Fleet overview](docs/screenshots/01_fleet_overview.png)
+![Engine drill-down](docs/screenshots/03_engine_drilldown.png)
+
+
+## Key insights
+- **Early warning works where it matters.** Of 25 test engines truly within 30 cycles of failure, 22 were flagged Critical and the other 3 Warning; none was classed Healthy. Of 23 engines flagged Critical, 22 truly were (96% precision).
+- **Errors are balanced, not biased.** 53 of 100 predictions were early (safe side), 47 late; 72 of 100 were within 10 cycles.
+- **Degradation shows up in a few sensors.** Smoothed `s4`, `s11`, `s15` plus drift-from-baseline features carry most of the signal; one-cycle raw readings carry almost none.
+- **Early-life RUL is inherently fuzzy.** Healthy engines have RMSE 13.7 cycles vs 3.0 near failure, because wear is barely visible early on. This is a data limit, not just a model limit.
+- **Business reading:** maintenance planners could schedule inspections from the priority list, ranked by predicted RUL, with low risk of missing an engine that is close to failure on this dataset.
 
 ## Dashboard
 ```bash
@@ -12,6 +23,9 @@ streamlit run dashboard/app.py
 - **Fleet overview:** risk KPIs, fleet risk mix, 15 engines closest to failure, filterable maintenance priority list
 - **Engine drill-down:** predicted RUL over an engine's life with Critical/Warning zones, plus standardised sensor trends
 - **Model performance:** model comparison, predicted vs actual RUL, top features
+
+![Priority list](docs/screenshots/02_priority_list.png)
+![Model performance](docs/screenshots/04_model_performance.png)
 
 A Power BI / Tableau version can be built from `python -m src.export_bi` (see `dashboard/POWERBI_GUIDE.md`).
 
@@ -49,7 +63,7 @@ CV = 5-fold, grouped by engine. RMSE/MAE in cycles; NASA score: lower is better,
 | 71-125 (healthy) | 58 | 13.7 |
 
 **What drives predictions:** smoothed sensor levels (55% of total importance) and drift from each engine's
-own healthy baseline (39%), led by `s4` (HPC outlet temperature), `s11` (static pressure) and `s15` (bypass ratio).
+own healthy baseline (39%), led by `s4` (LPT outlet temperature), `s11` (HPC static pressure) and `s15` (bypass ratio).
 Raw single-cycle readings contribute under 4%, which confirms that the feature engineering mattered.
 
 **Limitations (honest notes)**
@@ -73,6 +87,7 @@ src/eda.py       exploratory analysis, writes figures
 src/features.py  feature engineering (71 features)
 src/metrics.py   RMSE, MAE, NASA asymmetric score
 src/train.py     model comparison with engine-grouped CV
+docs/screenshots/ dashboard screenshots
 src/export_bi.py  tidy CSVs for Power BI / Tableau
 dashboard/app.py  Streamlit dashboard
 src/evaluate.py  diagnostics, feature importance, dashboard exports
@@ -89,3 +104,12 @@ python -m src.train baseline ridge xgboost random_forest && python -m src.train 
 python -m src.evaluate
 pytest
 ```
+
+## Possible next steps
+- Extend to FD002-FD004 (multiple operating conditions and fault modes)
+- Smooth per-cycle predictions (e.g. rolling median) and add prediction intervals
+- Sequence models (LSTM / 1D-CNN) as a comparison to the gradient-boosted trees
+- Tune the Critical/Warning thresholds against real maintenance costs
+
+## Data credit
+A. Saxena and K. Goebel (2008). "Turbofan Engine Degradation Simulation Data Set", NASA Prognostics Data Repository.
